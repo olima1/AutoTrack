@@ -30,7 +30,7 @@ function validarObrigatorios(dados) {
  */
 function validarTamanhos(dados) {
   if (dados.nome.trim().length > TAMANHO_MAXIMO_NOME_SERVICO) {
-    throw new ErroValidacao('O nome deve ter no máximo ${TAMANHO_MAXIMO_NOME_SERVICO} caracteres.');
+    throw new ErroValidacao(`O nome deve ter no máximo ${TAMANHO_MAXIMO_NOME_SERVICO} caracteres.`);
   }
   if (dados.descricao && dados.descricao.trim().length > TAMANHO_MAXIMO_DESCRICAO_SERVICO) {
     throw new ErroValidacao(`A descrição deve ter no máximo ${TAMANHO_MAXIMO_DESCRICAO_SERVICO} caracteres.`);
@@ -141,11 +141,11 @@ async function alterar(id, dados) {
   validarDados(dados);
   const servico = prepararServico(dados);
 
-  buscarPorId(id);
+  await buscarPorId(id);
 
   const servicoExistente = await servicoRepository.buscarPorNome(servico.nome);
   if (servicoExistente && servicoExistente.id !== Number(id)) {
-    throw new ErroNegocio('Serviço não encontrado.')
+    throw new ErroNegocio('Já existe um serviço com este nome.')
   }
   await servicoRepository.atualizar(id, servico);
 }
