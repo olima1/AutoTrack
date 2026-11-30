@@ -1,0 +1,17 @@
+{
+  "name": "autotrack-testes-sistema",
+  "version": "1.0.0",
+  "description": "Testes de sistema do AutoTrack com Selenium WebDriver",
+  "private": true,
+  "scripts": {
+    "test": "jest --runInBand"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testTimeout": 30000
+  },
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "selenium-webdriver": "^4.53.0"
+  }
+}
