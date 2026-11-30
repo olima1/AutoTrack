@@ -30,7 +30,7 @@ function validarIds(dados) {
  * @throws {ErroValidacao} Quando a lista de serviços não existir ou estiver vazia.
  */
 function validarLista(dados) {
-  const ehLista = Array.isArray(dados.servicosIds) && dados.servicosIds.length !== 0; // ← corrigido
+  const ehLista = Array.isArray(dados.servicosIds) && dados.servicosIds.length !== 0;
   if (!ehLista) {
     throw new ErroValidacao('Selecione ao menos um serviço.');
   }
@@ -68,8 +68,8 @@ function validarDados(dados = {}) {
  * @param {number|string} veiculoId Id do veículo escolhido.
  * @throws {ErroNegocio} Quando o veículo não existir ou for de outro cliente.
  */
-async function veiculoDoCliente(clienteId, veiculoId) { // ← corrigido
-  const veiculo = await veiculoRepository.buscarPorId(veiculoId); // ← corrigido
+async function veiculoDoCliente(clienteId, veiculoId) {
+  const veiculo = await veiculoRepository.buscarPorId(veiculoId);
   if (!veiculo) {
     throw new ErroNegocio('O veículo não existe.');
   }
@@ -99,9 +99,9 @@ async function ordemServicoExistente(veiculoId) {
  * @returns {Promise<void>}
  * @throws {ErroNegocio} Quando alguma das regras não for atendida.
  */
-async function validarVeiculo(clienteId, veiculoId) { // ← corrigido
-  await veiculoDoCliente(clienteId, veiculoId); // ← corrigido
-  await ordemServicoExistente(veiculoId); // ← corrigido
+async function validarVeiculo(clienteId, veiculoId) {
+  await veiculoDoCliente(clienteId, veiculoId);
+  await ordemServicoExistente(veiculoId);
 }
 
 /**
