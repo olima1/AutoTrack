@@ -1,5 +1,11 @@
+jest.mock('../src/repositories/ordemServico.repository');
+jest.mock('../src/repositories/veiculo.repository');
+jest.mock('../src/repositories/servico.repository');
 const { ErroNegocio, ErroValidacao } = require('../src/erros');
-const { calcularValorTotal, validarTransicaoStatus, podeSerExcluida } = require('../src/services/ordemServico.service');
+const { calcularValorTotal, validarTransicaoStatus, podeSerExcluida, abrir } = require('../src/services/ordemServico.service');
+const ordemServicoRepository = require('../src/repositories/ordemServico.repository');
+const veiculoRepository = require('../src/repositories/veiculo.repository');
+const servicoRepository = require('../src/repositories/servico.repository');
 
 describe('calcularValorTotal', () => {
   test('dois serviços', () => {
@@ -57,4 +63,19 @@ describe('podeSerExcluida', () => {
   test('status: concluido', () => {
     expect(() => podeSerExcluida({ status: 'CONCLUIDA' })).toThrow(ErroNegocio);
   });
+});
+
+test('abrir copia o preço do catálogo e soma o total', async () => {
+  ordemServicoRepository.existeOrdemNaoConcluida.mockResolvedValue(false);
+  veiculoRepository.buscarPorId.mockResolvedValue({
+    id: 1, clienteId: 1
+  });
+  servicoRepository.buscarPorIds.mockResolvedValue([
+    { id: 1, preco: '150.00' }, { id: 2, preco: '80.50' }
+  ]);
+  await abrir({ clienteId: 1, veiculoId: 1, servicosIds: [1, 2] });
+  expect(ordemServicoRepository.inserir).toHaveBeenCalledWith(
+    expect.objectContaining({ valorTotal: 230.5 }),
+    [{ servicoId: 1, precoCobrado: 150 }, { servicoId: 2, precoCobrado: 80.5 }],
+  );
 });
