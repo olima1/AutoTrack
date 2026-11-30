@@ -120,14 +120,15 @@ async function botaoDaLinha(navegador, textoDaLinha, textoDoBotao) {
  * Escolhe numa lista (select) a opção que contém o texto informado.
  *
  * @param {import('selenium-webdriver').WebDriver} navegador Navegador aberto.
- * @param {string} seletor Seletor CSS da lista, como "#cliente".
+ * @param {string} seletor Seletor CSS da lista, como "#cliente" ou 'select[name="clienteId"]'.
  * @param {string} texto Parte do texto da opção, como o nome do cliente ou a placa.
  * @returns {Promise<void>}
  */
 async function selecionar(navegador, seletor, texto) {
-  await esperarElemento(navegador, seletor);
-  const opcao = By.xpath(`//select[@id="${seletor.replace('#', '')}"]/option[contains(normalize-space(), "${texto}")]`);
-  await (await navegador.wait(until.elementLocated(opcao), ESPERA_MS)).click();
+  const lista = await esperarElemento(navegador, seletor);
+  const opcao = By.xpath(`./option[contains(normalize-space(), "${texto}")]`);
+  await navegador.wait(async () => (await lista.findElements(opcao)).length > 0, ESPERA_MS);
+  await (await lista.findElement(opcao)).click();
 }
 
 /**
@@ -343,6 +344,20 @@ async function mudarStatus(token, ordemId, status) {
   await chamarApi('PUT', `/ordens-servico/${ordemId}`, { token, corpo });
 }
 
+/**
+ * Troca a senha inicial do Cliente pela API (RF017), para ele poder usar a área do cliente.
+ * Depois da troca, a senha do cliente passa a ser "minhaSenha9".
+ *
+ * @param {{ email: string, senha: string }} cliente Cliente criado com criarCliente.
+ * @returns {Promise<void>}
+ */
+async function trocarSenhaInicial(cliente) {
+  const sessao = await chamarApi('POST', '/auth/login', { corpo: { email: cliente.email, senha: cliente.senha } });
+  const corpo = { novaSenha: 'minhaSenha9', confirmacao: 'minhaSenha9' };
+  await chamarApi('PUT', '/auth/senha-inicial', { token: sessao.token, corpo });
+  cliente.senha = 'minhaSenha9';
+}
+
 module.exports = {
   URL_SISTEMA,
   ADMIN,
@@ -370,4 +385,5 @@ module.exports = {
   criarVeiculo,
   abrirOrdem,
   mudarStatus,
+  trocarSenhaInicial,
 };

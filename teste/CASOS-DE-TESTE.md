@@ -1,7 +1,7 @@
 # Casos de teste de validação (caixa preta) – AutoTrack
 
 Casos escritos a partir dos fluxos do Documento de Requisitos (pasta `Requisitos`): um caso para o fluxo principal e um para cada fluxo alternativo.
-Os casos marcados como **Selenium** são executados pelos scripts da pasta `teste/selenium`, que também salvam o print da saída obtida na pasta `teste/prints`.
+Todos os casos são executados pelos scripts Selenium da pasta `teste/selenium`, que também salvam o print da saída obtida na pasta `teste/prints`. Os requisitos que não entram no roteiro da apresentação (RF002, RF017, RF007-RF011, RF018 e RF016) têm só o caso do fluxo principal.
 
 ## Como executar
 
@@ -25,7 +25,17 @@ Os scripts preparam pela API os dados de que cada caso precisa (serviço, client
 | RF013 Consultar ordem de serviço | CT-RF013-01 a 02 | Selenium |
 | RF014 Alterar ordem de serviço | CT-RF014-01 a 04 | Selenium |
 | RF015 Excluir ordem de serviço | CT-RF015-01 a 03 | Selenium |
-| RF002, RF017, RF007, RF008, RF009, RF018, RF010, RF011, RF016 | fluxo principal | Manual |
+| RF002 Realizar logout | CT-RF002-01 | Selenium |
+| RF017 Alterar senha inicial | CT-RF017-01 | Selenium |
+| RF007 Cadastrar cliente | CT-RF007-01 | Selenium |
+| RF008 Consultar cliente | CT-RF008-01 | Selenium |
+| RF009 Alterar cliente | CT-RF009-01 | Selenium |
+| RF018 Excluir cliente | CT-RF018-01 | Selenium |
+| RF010 Cadastrar veículo | CT-RF010-01 | Selenium |
+| RF011 Consultar veículo | CT-RF011-01 | Selenium |
+| RF016 Acompanhar status da ordem de serviço | CT-RF016-01 | Selenium |
+
+**Total: 37 casos, todos passando (30/11/2026).**
 
 ---
 
@@ -138,7 +148,7 @@ Os scripts preparam pela API os dados de que cada caso precisa (serviço, client
 ### CT-RF005-01 – Alteração válida (fluxo principal)
 | | |
 |---|---|
-| **Pré-condição** | Serviço `Revisão <sufixo>` com preço R$ 300,00 (pelo script). |
+| **Pré-condição** | Serviço `Revisão <sufixo>` com preço R$ 140,00 (pelo script). |
 | **Passos** | 1. Clicar em "Editar" na linha do serviço. 2. Trocar o preço. 3. Clicar em "Salvar". |
 | **Entradas** | Preço `350.00`. |
 | **Saída esperada** | IS_ServicoAlterado: "Serviço alterado com sucesso!"; a listagem mostra R$ 350,00. |
@@ -349,16 +359,94 @@ Os scripts preparam pela API os dados de que cada caso precisa (serviço, client
 
 ---
 
-## Fluxos principais dos demais requisitos (execução manual)
+## Demais requisitos (fluxo principal)
 
-| ID | RF | Passos | Entradas | Saída esperada | Resultado |
-|---|---|---|---|---|---|
-| CT-RF002-01 | Realizar logout | Logado, clicar em "Sair". | — | Volta para I_Login; abrir `/ordens-servico` leva de volta ao login. | |
-| CT-RF017-01 | Alterar senha inicial | Cliente no primeiro acesso informa nova senha e confirmação; "Salvar". | `minhaSenha9` nos dois campos | "Senha alterada com sucesso!" e I_DashboardCliente. | |
-| CT-RF007-01 | Cadastrar cliente | "Clientes" → "Novo cliente"; preencher e "Salvar". | Nome, CPF válido, telefone, e-mail, senha inicial | "Cliente cadastrado com sucesso!"; aparece na listagem. | |
-| CT-RF008-01 | Consultar cliente | "Clientes"; buscar parte do nome; "Pesquisar". | Parte do nome | Só os clientes cujo nome contém o texto. | |
-| CT-RF009-01 | Alterar cliente | "Editar" num cliente; trocar o telefone; "Salvar". | Telefone novo | "Cliente alterado com sucesso!"; telefone novo na listagem. | |
-| CT-RF018-01 | Excluir cliente | "Excluir" num cliente sem veículos; "Confirmar exclusão". | — | "Cliente excluído com sucesso!"; some da listagem. | |
-| CT-RF010-01 | Cadastrar veículo | "Veículos" → "Novo veículo"; preencher e "Salvar". | Cliente, placa `ABC1D23`, marca, modelo, ano, km | "Veículo cadastrado com sucesso!"; aparece na listagem. | |
-| CT-RF011-01 | Consultar veículo | "Veículos"; buscar pela placa; "Pesquisar". | Placa | Só o veículo dessa placa, com o dono. | |
-| CT-RF016-01 | Acompanhar status | Cliente entra; abre a ordem em andamento. | — | Painel com veículos e ordens; a linha do tempo mostra o status atual. | |
+### CT-RF002-01 – Logout do Administrador (fluxo principal) (RF002 – Realizar logout)
+| | |
+|---|---|
+| **Pré-condição** | Administrador logado. |
+| **Passos** | 1. Clicar em "Sair". 2. Tentar abrir `/ordens-servico` pelo endereço. |
+| **Entradas** | — |
+| **Saída esperada** | Volta para I_Login; sem sessão, `/ordens-servico` leva de volta ao login. |
+| **Saída obtida** | ![](prints/CT-RF002-01.png) |
+| **Resultado** | Passou (Selenium, 30/11/2026) |
+
+### CT-RF017-01 – Troca da senha no primeiro acesso (fluxo principal) (RF017 – Alterar senha inicial)
+| | |
+|---|---|
+| **Pré-condição** | Cliente cadastrado que ainda não trocou a senha inicial (pelo script). |
+| **Passos** | 1. Entrar com a senha inicial. 2. Informar nova senha e confirmação. 3. Clicar em "Salvar". 4. Clicar em "OK". |
+| **Entradas** | Nova senha e confirmação `minhaSenha9`. |
+| **Saída esperada** | IS_SenhaAlterada: "Senha alterada com sucesso!"; depois I_DashboardCliente ("Olá, …"). |
+| **Saída obtida** | ![](prints/CT-RF017-01.png) |
+| **Resultado** | Passou (Selenium, 30/11/2026) |
+
+### CT-RF007-01 – Cadastro válido (fluxo principal) (RF007 – Cadastrar cliente)
+| | |
+|---|---|
+| **Pré-condição** | Administrador logado. |
+| **Passos** | 1. Menu "Clientes". 2. "Novo cliente". 3. Preencher os campos. 4. "Salvar". |
+| **Entradas** | Nome `Cliente Novo <sufixo>`, CPF válido gerado pelo script, telefone `35999990000`, e-mail `novo<sufixo>@teste.com`, senha `senha1234`. |
+| **Saída esperada** | IS_ClienteCadastrado: "Cliente cadastrado com sucesso!"; o cliente aparece na listagem. |
+| **Saída obtida** | ![](prints/CT-RF007-01.png) |
+| **Resultado** | Passou (Selenium, 30/11/2026) |
+
+### CT-RF008-01 – Pesquisa por nome (fluxo principal) (RF008 – Consultar cliente)
+| | |
+|---|---|
+| **Pré-condição** | Cliente cadastrado (pelo script). |
+| **Passos** | 1. Menu "Clientes". 2. Digitar o nome na busca. 3. "Pesquisar". |
+| **Entradas** | Nome do cliente. |
+| **Saída esperada** | A listagem mostra o cliente pesquisado. |
+| **Saída obtida** | ![](prints/CT-RF008-01.png) |
+| **Resultado** | Passou (Selenium, 30/11/2026) |
+
+### CT-RF009-01 – Alteração do telefone (fluxo principal) (RF009 – Alterar cliente)
+| | |
+|---|---|
+| **Pré-condição** | Cliente cadastrado (pelo script). |
+| **Passos** | 1. Pesquisar o cliente. 2. "Editar". 3. Trocar o telefone. 4. "Salvar". |
+| **Entradas** | Telefone `35988887777`. |
+| **Saída esperada** | IS_ClienteAlterado: "Cliente alterado com sucesso!"; a listagem mostra (35) 98888-7777. |
+| **Saída obtida** | ![](prints/CT-RF009-01.png) |
+| **Resultado** | Passou (Selenium, 30/11/2026) |
+
+### CT-RF018-01 – Exclusão confirmada (fluxo principal) (RF018 – Excluir cliente)
+| | |
+|---|---|
+| **Pré-condição** | Cliente sem veículos (pelo script). |
+| **Passos** | 1. Pesquisar o cliente. 2. "Excluir". 3. "Confirmar exclusão". |
+| **Entradas** | — |
+| **Saída esperada** | Confirmação com o nome do cliente; IS_ClienteExcluido: "Cliente excluído com sucesso!"; o cliente some da listagem. |
+| **Saída obtida** | ![](prints/CT-RF018-01.png) |
+| **Resultado** | Passou (Selenium, 30/11/2026) |
+
+### CT-RF010-01 – Cadastro válido (fluxo principal) (RF010 – Cadastrar veículo)
+| | |
+|---|---|
+| **Pré-condição** | Cliente cadastrado (pelo script). |
+| **Passos** | 1. Menu "Veículos". 2. "Novo veículo". 3. Escolher o cliente e preencher os campos. 4. "Salvar". |
+| **Entradas** | Placa Mercosul gerada pelo script, marca `Fiat`, modelo `Argo`, ano `2021`, quilometragem `30000`. |
+| **Saída esperada** | IS_VeiculoCadastrado: "Veículo cadastrado com sucesso!"; o veículo aparece na listagem com o dono. |
+| **Saída obtida** | ![](prints/CT-RF010-01.png) |
+| **Resultado** | Passou (Selenium, 30/11/2026) |
+
+### CT-RF011-01 – Pesquisa por placa (fluxo principal) (RF011 – Consultar veículo)
+| | |
+|---|---|
+| **Pré-condição** | Cliente com veículo (pelo script). |
+| **Passos** | 1. Menu "Veículos". 2. Digitar a placa na busca. 3. "Pesquisar". |
+| **Entradas** | Placa do veículo. |
+| **Saída esperada** | A listagem mostra o veículo e o nome do dono. |
+| **Saída obtida** | ![](prints/CT-RF011-01.png) |
+| **Resultado** | Passou (Selenium, 30/11/2026) |
+
+### CT-RF016-01 – Cliente acompanha a ordem em andamento (fluxo principal) (RF016 – Acompanhar status da ordem de serviço)
+| | |
+|---|---|
+| **Pré-condição** | Cliente com senha já trocada, veículo e ordem "Em andamento" (pelo script). |
+| **Passos** | 1. Entrar como Cliente. 2. Clicar em "Acompanhar ordem de serviço". |
+| **Entradas** | — |
+| **Saída esperada** | I_AcompanhamentoOrdemServico mostra a ordem do veículo do cliente com status "Em andamento". |
+| **Saída obtida** | ![](prints/CT-RF016-01.png) |
+| **Resultado** | Passou (Selenium, 30/11/2026) |

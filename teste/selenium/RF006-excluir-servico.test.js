@@ -1,6 +1,6 @@
 /**
- * Testes de sistema do RF004 - Consultar serviço.
- * Casos documentados em teste/CASOS-DE-TESTE.md (CT-RF004-01 a CT-RF004-03).
+ * Testes de sistema do RF006 - Excluir serviço.
+ * Casos documentados em teste/CASOS-DE-TESTE.md (CT-RF006-01 a CT-RF006-03).
  */
 const {
   abrirNavegador, entrar, preencher, lerTexto, esperarPagina,

@@ -1,6 +1,6 @@
 /**
  * Testes de sistema do RF004 - Consultar serviço.
- * Casos documentados em teste/CASOS-DE-TESTE.md (CT-RF004-01 a CT-RF004-03).
+ * Casos documentados em teste/CASOS-DE-TESTE.md (CT-RF004-01 e CT-RF004-02).
  */
 const {
   abrirNavegador, entrar, preencher, lerTexto, esperarPagina,
