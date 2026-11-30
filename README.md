@@ -26,6 +26,21 @@ O AutoTrack é um sistema web que permite à oficina:
 
 Todo acesso ao sistema exige login.
 
+### Funcionalidades implementadas
+
+Os 18 requisitos funcionais do documento de requisitos (pasta `Requisitos`) estão implementados:
+
+| Área | Requisitos | Quem usa |
+|---|---|---|
+| Acesso | RF001 Realizar login, RF002 Realizar logout, RF017 Alterar senha inicial | Administrador e Cliente |
+| Serviços | RF003 Cadastrar, RF004 Consultar, RF005 Alterar e RF006 Excluir serviço | Administrador |
+| Clientes | RF007 Cadastrar, RF008 Consultar, RF009 Alterar e RF018 Excluir cliente | Administrador |
+| Veículos | RF010 Cadastrar e RF011 Consultar veículo | Administrador |
+| Ordens de serviço | RF012 Abrir, RF013 Consultar, RF014 Alterar e RF015 Excluir ordem de serviço | Administrador |
+| Acompanhamento | RF016 Acompanhar status da ordem de serviço (atualiza a cada 30 segundos) | Cliente |
+
+O Cliente recebe o acesso ao ser cadastrado pela oficina (e-mail e senha inicial) e, no primeiro login, é obrigado a trocar a senha.
+
 ---
 
 ## 2. Instruções para uso
@@ -35,7 +50,7 @@ Pré-requisitos: [Node.js](https://nodejs.org/) e [MySQL](https://dev.mysql.com/
 1. Baixe o projeto: botão **Code → Download ZIP** no GitHub e extraia, ou `git clone https://github.com/olima1/AutoTrack.git`.
 2. Crie o banco de dados e as tabelas: no MySQL (Workbench, phpMyAdmin ou terminal), execute na ordem os arquivos da pasta `backend/database`:
    1. `schema.sql`: cria o banco `autotrack` e as tabelas;
-   2. `dados-iniciais.sql`: cria o usuário Administrador inicial.
+   2. `dados-iniciais.sql`: cria o usuário Administrador inicial e alguns clientes e veículos de exemplo.
 3. Configure o backend: dentro da pasta `backend`, copie o arquivo `.env.example` para `.env` e preencha:
    - `DB_USER` e `DB_PASSWORD`: usuário e senha do seu MySQL;
    - `JWT_SECRET`: qualquer texto longo, usado para assinar os tokens de login.
@@ -77,6 +92,19 @@ Pré-requisitos: [Node.js](https://nodejs.org/) e [MySQL](https://dev.mysql.com/
 4. Rode o backend em modo desenvolvimento (reinicia ao salvar): `cd backend && npm run dev`.
 5. Rode o frontend: `cd frontend && npm run dev` e acesse **http://localhost:5173**.
 6. Teste a API: **http://localhost:3001/api/health** deve responder `{"status":"ok", ...}`.
+7. Rode os **testes unitários** (não precisam do banco: os repositories são simulados com `jest.mock`):
+   ```bash
+   cd backend
+   npm test
+   ```
+   Mostra os 38 testes e a tabela de cobertura (o relatório completo fica em `backend/coverage/`, que não é versionado).
+8. Rode os **testes de sistema** (Selenium). Precisam do banco, da API e do frontend rodando (passos 3 a 5) e do Google Chrome instalado:
+   ```bash
+   cd teste
+   npm install
+   npm test
+   ```
+   O Chrome abre sozinho e executa os 37 casos de teste. Os prints da saída obtida são salvos em `teste/prints/`, e os casos estão descritos em `teste/CASOS-DE-TESTE.md`. Para rodar só um requisito: `npx jest RF012`.
 
 ---
 
@@ -85,6 +113,7 @@ Pré-requisitos: [Node.js](https://nodejs.org/) e [MySQL](https://dev.mysql.com/
 - **frontend:** React 19.3.1, React Router DOM 7.18.4, Axios 1.21.0, Vite 8.3.5
 - **backend:** Node.js 24.13.0, Express 5.3.0, mysql2 3.24.6, bcryptjs 3.0.3, jsonwebtoken 9.0.3, cors 2.8.6, dotenv 18.0.9
 - **banco de dados:** MySQL 8.4.3 (testado também com MariaDB do XAMPP)
+- **testes:** Jest 30.5.2 (testes unitários do backend e executor dos testes de sistema), Selenium WebDriver 4.54.0 (testes de sistema), Google Chrome 158 (navegador dos testes de sistema)
 - **outras:**
   - npm 11.6.2 (gerenciador de pacotes do Node, instala as bibliotecas do projeto)
   - Nodemon 3.1.14 (reinicia o backend automaticamente durante o desenvolvimento)
@@ -98,14 +127,22 @@ Pré-requisitos: [Node.js](https://nodejs.org/) e [MySQL](https://dev.mysql.com/
 ## 5. Organização do projeto
 
 * **`backend/`**: API REST em Node.js/Express.
-  * **`backend/src/`**: código-fonte da API (`server.js` é o ponto de entrada).
+  * **`backend/src/`**: código-fonte da API (`server.js` é o ponto de entrada), em camadas:
+    * `routes/` (rotas da API) → `controllers/` (requisição e resposta) → `services/` (regras de negócio) → `repositories/` (SQL);
+    * `middlewares/` (autenticação e tratamento de erros), `utils/` (validações de CPF, e-mail e placa), `config/` (conexão com o banco);
+    * `constantes.js` e `erros.js` (valores fixos e classes de erro).
+  * **`backend/database/`**: scripts do banco (`schema.sql` e `dados-iniciais.sql`).
+  * **`backend/tests/`**: testes unitários (Jest).
   * **`backend/.env.example`**: modelo das variáveis de ambiente (banco, porta, segredo JWT).
 * **`frontend/`**: interface web em React (Vite).
   * **`frontend/src/`**: componentes e telas da aplicação.
 * **`Padrões Adotados/`**: padrões que o projeto segue (ex.: regras de verificação e análise de requisitos).
 * **`Requisitos/`**: documento de requisitos, diagramas de casos de uso (Astah) e protótipos de interface.
 * **`Diagramas/`**: diagramas de projeto (classes, pacotes, sequência e implantação), a partir da Sprint 2.
-* **`teste/`**: casos de teste de validação e scripts de teste automatizado.
+* **`teste/`**: testes de sistema.
+  * **`teste/CASOS-DE-TESTE.md`**: casos de teste de validação (caixa preta) com passos, entradas, saída esperada, print e resultado.
+  * **`teste/selenium/`**: scripts Selenium, um por requisito; `apoio.js` reúne as funções usadas por todos.
+  * **`teste/prints/`**: prints da saída obtida, gerados pelos scripts.
 
 ---
 
@@ -230,3 +267,4 @@ O `.gitattributes` padroniza o fim de linha dos arquivos de texto. Assim o Git n
 | V0.2 | Sprint 1 | Documento de requisitos, casos de uso, protótipo, avaliação R01–R11 e kanban |
 | V0.2.1 | Sprint 1 | Ajuste: RF018 Excluir cliente e remoção do campo usuario_id da tabela OrdemServico |
 | V0.3 | Sprint 2 | Diagramas de classes, pacotes, sequência e implantação, regras do Git, boas práticas, login/logout e CRUD de Serviço |
+| V0.4 | Sprint 3 | Ordens de serviço (RF012–RF015), clientes (RF007–RF009, RF018), veículos (RF010–RF011), área do cliente (RF016), troca da senha inicial (RF017), testes unitários com Jest e testes de sistema com Selenium |
